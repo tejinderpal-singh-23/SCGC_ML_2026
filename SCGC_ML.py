@@ -39,7 +39,7 @@ st.write("Superplasticizer/Precursor:"+ str(SpbPr) + "(Recommended 0.01 to 0.08)
 
 if st.button('Predict properties'):
   Pr=(GGBS+FAsh)
-  input1 = [Pr,GGBSbPr,AlbPr,SSbSH,M,FAbCA,WbA,SpbPr]
+  input1 = [Pr,GGBSbPr,AlbPr,SSbSH,M,FAbCA,WbS,SpbPr]
   input1 = np.array(input1).reshape(1, -1)
   SFV = SF.predict(input1)
   T500V= T500.predict(input1)
