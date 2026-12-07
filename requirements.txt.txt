@@ -1,0 +1,37 @@
+# Streamlit + machine-learning application dependencies
+# Unpinned requirements: pip resolves the newest releases compatible with
+# the Python version and platform used at installation time.
+#
+# After testing, create a reproducible lock file with:
+#   python -m pip freeze > requirements-lock.txt
+
+streamlit
+
+# Core scientific and data stack
+numpy
+pandas
+scipy
+scikit-learn
+
+# Machine-learning, explainability, ensemble and optimization packages
+xgboost
+shap
+mlxtend
+pyswarm
+numba
+llvmlite
+
+# Supporting packages from the original requirements file
+cloudpickle
+colorama
+importlib-metadata
+joblib
+packaging
+python-dateutil
+pytz
+six
+slicer
+threadpoolctl
+tqdm
+tzdata
+zipp
