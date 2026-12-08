@@ -4,18 +4,19 @@
 streamlit
 Pillow
 
-# Data handling
+# Scientific computing
 numpy==2.4.6
-pandas
+pandas==3.1.2
 scipy==1.16.3
 
-# Machine learning and model loading
+# Machine learning
 scikit-learn==1.6.1
 joblib==1.5.0
-xgboost
+xgboost==3.4.1
 
-# Supporting dependencies
-threadpoolctl==3.7.0
-cloudpickle==3.1.2
+# Essential model dependencies
+mlxtend
 pyswarm==1.1.2
+cloudpickle==3.1.2
+threadpoolctl==3.7.0
 
