@@ -14,8 +14,13 @@ WA = joblib.load('Stack3_WA.joblib')
 ER = joblib.load('Stack3_ER.joblib')
 st.markdown(
     """
-    <h1 style='text-align: center; font-size: 36px; font-weight: bold;'>
-    Self-Compacting Geopolymer Concrete Properties Predictor
+    <h1 style="
+        font-family: 'Times New Roman', Times, serif;
+        text-align: center;
+        font-size: 36px;
+        font-weight: bold;
+    ">
+        Self-Compacting Geopolymer Concrete Properties Predictor
     </h1>
     """,
     unsafe_allow_html=True
