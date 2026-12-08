@@ -13,77 +13,142 @@ FS = joblib.load('Stack3_FS.joblib')
 WA = joblib.load('Stack3_WA.joblib')
 ER = joblib.load('Stack3_ER.joblib')
 st.write('Self compacting geopolymer concrete properties predictor:')
-FAsh=st.number_input('Fly ash content in kg/cum')
-GGBS=st.number_input('GGBS content in kg/cum')
-GGBSbPr=(GGBS/(GGBS+FAsh))
-st.write("GGBS/Total Precursor:"+ str(GGBSbPr) + "(Recommended 0.2 to 0.6)")
-SS=st.number_input('Sodium silicate solution content in kg/cum')
-SSS=st.number_input('Percentage solids in sodium silicate solution (Range 0.2 to 0.6)')
-SH=st.number_input('Sodium hydroxide solution content in kg/cum')
-AlbPr=((SS+SH)/(FAsh+GGBS))
-st.write("Alkali/Precursor:"+ str(AlbPr) + "(Recommended 0.55 to 0.7)")
-SSbSH=(SS/SH)
-st.write("Sodium Silicate/Sodium Hydroxide:"+ str(SSbSH) + "(1.5 to 3)")
-M=st.number_input('Sodium hydroxide solution Molarity in Moles/lt (Range 8 to 16)')
-FAgg=st.number_input('Fine Aggregates content in kg/cum')
-CAgg=st.number_input('Coarse Aggregates content in kg/cum')
-FAbCA=(FAgg/CAgg)
-st.write("Fine Aggregates/Coarse Aggregates:"+ str(FAbCA) + "(Recommended 0.9 to 1.1)")
-Water=st.number_input('Water contnet in kg/cum')
-WbS=(Water+(M/3330)*SH+SS*SSS)/(FAsh+GGBS+(1-(M/3330))*SH+SSS*SS)
-st.write("Water/Solids:"+ str(WbS) + "(Recommended 0.28 to 0.35)")
-st.write("here water includes extra water and water in activator, and solids include precursors as well as solids in activator")
-Spz=st.number_input('Superplasticizer content in kg/cum')
-SpbPr=(Spz/(FAsh+GGBS))
-st.write("Superplasticizer/Precursor:"+ str(SpbPr) + "(Recommended 0.01 to 0.08)")
+
+# Input parameters
+FAsh = st.number_input('Fly ash content in kg/cum', min_value=0.0)
+GGBS = st.number_input('GGBS content in kg/cum', min_value=0.0)
+
+SS = st.number_input('Sodium silicate solution content in kg/cum', min_value=0.0)
+SSS = st.number_input('Percentage solids in sodium silicate solution (Range 0.2 to 0.6)', min_value=0.0, max_value=1.0)
+
+SH = st.number_input('Sodium hydroxide solution content in kg/cum', min_value=0.0)
+M = st.number_input('Sodium hydroxide solution Molarity in Moles/lt (Range 8 to 16)', min_value=0.0)
+
+FAgg = st.number_input('Fine Aggregates content in kg/cum', min_value=0.0)
+CAgg = st.number_input('Coarse Aggregates content in kg/cum', min_value=0.0)
+
+Water = st.number_input('Water content in kg/cum', min_value=0.0)
+Spz = st.number_input('Superplasticizer content in kg/cum', min_value=0.0)
+
+# Calculate ratios safely
+Pr = FAsh + GGBS
+
+GGBSbPr = GGBS / Pr if Pr > 0 else None
+AlbPr = (SS + SH) / Pr if Pr > 0 else None
+SSbSH = SS / SH if SH > 0 else None
+FAbCA = FAgg / CAgg if CAgg > 0 else None
+SpbPr = Spz / Pr if Pr > 0 else None
+
+# Water/Solids ratio
+WbS_denominator = (
+    FAsh + GGBS
+    + (1 - (M / 3330)) * SH
+    + SSS * SS
+)
+
+WbS_numerator = (
+    Water
+    + (M / 3330) * SH
+    + SS * SSS
+)
+
+WbS = (
+    WbS_numerator / WbS_denominator
+    if WbS_denominator > 0 else None
+)
+
+# Display calculated ratios
+st.write("GGBS/Total Precursor:",
+         f"{GGBSbPr:.3f}" if GGBSbPr is not None else "Enter fly ash/GGBS")
+
+st.write("Alkali/Precursor:",
+         f"{AlbPr:.3f}" if AlbPr is not None else "Enter fly ash/GGBS")
+
+st.write("Sodium Silicate/Sodium Hydroxide:",
+         f"{SSbSH:.3f}" if SSbSH is not None else "Enter sodium hydroxide content")
+
+st.write("Fine Aggregates/Coarse Aggregates:",
+         f"{FAbCA:.3f}" if FAbCA is not None else "Enter coarse aggregate content")
+
+st.write("Water/Solids:",
+         f"{WbS:.3f}" if WbS is not None else "Enter valid binder and activator contents")
+
+st.write(
+    "Here water includes extra water and water in activator, "
+    "and solids include precursors as well as solids in activator."
+)
+
+st.write("Superplasticizer/Precursor:",
+         f"{SpbPr:.3f}" if SpbPr is not None else "Enter fly ash/GGBS")
+
+
 
 if st.button('Predict properties'):
-  Pr=(GGBS+FAsh)
-  input1 = [Pr,GGBSbPr,AlbPr,SSbSH,M,FAbCA,WbS,SpbPr]
-  input1 = np.array(input1).reshape(1, -1)
-  SFV = SF.predict(input1)
-  T500V= T500.predict(input1)
-  VFV = VF.predict(input1)
-  LBV = LB.predict(input1)
-  CSV = CS.predict(input1)
-  STSV = STS.predict(input1)
-  FSV = FS.predict(input1)
-  WAV = WA.predict(input1)
-  ERV = ER.predict(input1)
 
-  st.write("Predcited compressive strength is:"+ str(CSV) + "MPa")
+    # Validate essential inputs
+    if Pr <= 0:
+        st.error("Please enter a positive value for fly ash and/or GGBS.")
+    
+    elif SH <= 0:
+        st.error("Please enter a positive sodium hydroxide solution content.")
+    
+    elif CAgg <= 0:
+        st.error("Please enter a positive coarse aggregate content.")
+    
+    elif WbS is None:
+        st.error("Invalid water/solids ratio. Please check your input values.")
 
-  if 520<SFV<670:
-    st.write("The concrete is likely to fall in EFNARC-SF1 Slump flow class (Slump flow value between 520mm to 700mm.)")
-  else:
-      if 670<SFV<870:
-        st.write("The concrete is likely to fall in EFNARC-SF2 Slump flow class (Slump flow value between 640mm to 800mm.)")
-      else:
-        if 770<SFV<900:
-          st.write("The concrete is likely to fall in EFNARC-SF3 Slump flow class (Slump flow value between 740mm to 900mm.)")
+    else:
+        input1 = [
+            Pr, GGBSbPr, AlbPr, SSbSH,
+            M, FAbCA, WbS, SpbPr
+        ]
+
+        input1 = np.array(input1).reshape(1, -1)
+
+        # Predictions converted to scalar values
+        SFV = float(SF.predict(input1)[0])
+        T500V = float(T500.predict(input1)[0])
+        VFV = float(VF.predict(input1)[0])
+        LBV = float(LB.predict(input1)[0])
+        CSV = float(CS.predict(input1)[0])
+        STSV = float(STS.predict(input1)[0])
+        FSV = float(FS.predict(input1)[0])
+        WAV = float(WA.predict(input1)[0])
+        ERV = float(ER.predict(input1)[0])
+
+        st.write("Predicted compressive strength:", CSV, "MPa")
+
+        # EFNARC slump flow classification
+        if 520 < SFV < 670:
+            st.write("The concrete is likely to fall in EFNARC-SF1 Slump flow class.")
+        elif 670 <= SFV < 770:
+            st.write("The concrete is likely to fall in EFNARC-SF2 Slump flow class.")
+        elif 770 <= SFV <= 900:
+            st.write("The concrete is likely to fall in EFNARC-SF3 Slump flow class.")
+        elif SFV > 900:
+            st.write("The slump flow is higher than EFNARC-SF3 class.")
         else:
-          if SFV>900:
-             st.write("The slump flow of concrete is expected to be higher than EFNARC-SF3 class, no class defined.")
-          else:
-             st.write("The slump flow of concrete is expected lesser than EFNARC-SF1 class. The concrete might not be self compacting.")
+            st.write("The slump flow is below EFNARC-SF1 class. The concrete might not be self compacting.")
 
-  if 0<VFV<8.5:
-    st.write("The concrete is likely to fall in EFNARC-VF1 V-funnel class (V-funnel time <10s.)")
-  else:
-      if 8.5<VFV<27:
-        st.write("The concrete is likely to fall in EFNARC-VF2 V-funnel class (V-funnel time between 7s to 27s.)")
-      else:
-        if VFV>27:
-          st.write("The concrete is likely to take V-Funnel time more than 27s (beyond EFNARC-VF2 class).")
+        # EFNARC V-funnel classification
+        if 0 < VFV < 8.5:
+            st.write("The concrete is likely to fall in EFNARC-VF1 V-funnel class.")
+        elif 8.5 <= VFV <= 27:
+            st.write("The concrete is likely to fall in EFNARC-VF2 V-funnel class.")
+        elif VFV > 27:
+            st.write("The V-funnel time is beyond EFNARC-VF2 class.")
         else:
-          st.write("Error: V-Funnel time could not be predicted.")
-  st.write("Rough prediction of T500 time:"+str(LBV)+"s")
-  st.write("Rough prediction of T500 time:"+str(T500V)+"s")
-  st.write("Predcited compressive strength is:"+ str(CSV) + "MPa")
-  st.write("Predcited split tensile strength is:"+ str(STSV) + "MPa")
-  st.write("Predcited flexural strength is:"+ str(FSV) + "MPa")
-  st.write("Predcited water absorption is:"+ str(WAV) + "%")
-  st.write("Predcited electrical resistivity is:"+ str(ERV) + "k ohm-cm")
+            st.write("Error: V-funnel time could not be predicted.")
+
+        # Display predicted properties
+        st.write("Predicted L-box value:", LBV)
+        st.write("Predicted T500 time:", T500V, "s")
+        st.write("Predicted compressive strength:", CSV, "MPa")
+        st.write("Predicted split tensile strength:", STSV, "MPa")
+        st.write("Predicted flexural strength:", FSV, "MPa")
+        st.write("Predicted water absorption:", WAV, "%")
+        st.write("Predicted electrical resistivity:", ERV, "k ohm-cm")
 
 
 
