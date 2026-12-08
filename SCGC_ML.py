@@ -12,7 +12,14 @@ STS = joblib.load('Stack3_STS.joblib')
 FS = joblib.load('Stack3_FS.joblib')
 WA = joblib.load('Stack3_WA.joblib')
 ER = joblib.load('Stack3_ER.joblib')
-st.title('Self compacting geopolymer concrete properties predictor:')
+st.markdown(
+    """
+    <h1 style='text-align: center; font-size: 36px; font-weight: bold;'>
+    Self-Compacting Geopolymer Concrete Properties Predictor
+    </h1>
+    """,
+    unsafe_allow_html=True
+)
 
 # Input parameters
 FAsh = st.number_input('Fly ash content in kg/cum', min_value=0.0)
