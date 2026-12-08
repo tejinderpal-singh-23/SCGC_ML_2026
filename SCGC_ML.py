@@ -12,11 +12,16 @@ STS = joblib.load('Stack3_STS.joblib')
 FS = joblib.load('Stack3_FS.joblib')
 WA = joblib.load('Stack3_WA.joblib')
 ER = joblib.load('Stack3_ER.joblib')
-st.write('Self compacting geopolymer concrete properties predictor:')
+st.title('Self compacting geopolymer concrete properties predictor:')
 
 # Input parameters
 FAsh = st.number_input('Fly ash content in kg/cum', min_value=0.0)
 GGBS = st.number_input('GGBS content in kg/cum', min_value=0.0)
+# Calculate ratios safely
+Pr = FAsh + GGBS
+GGBSbPr = GGBS / Pr if Pr > 0 else None
+st.write("GGBS/Total Precursor:",
+         f"{GGBSbPr:.3f}" if GGBSbPr is not None else "Enter fly ash/GGBS")
 
 SS = st.number_input('Sodium silicate solution content in kg/cum', min_value=0.0)
 SSS = st.number_input('Percentage solids in sodium silicate solution (Range 0.2 to 0.6)', min_value=0.0, max_value=1.0)
@@ -24,21 +29,22 @@ SSS = st.number_input('Percentage solids in sodium silicate solution (Range 0.2 
 SH = st.number_input('Sodium hydroxide solution content in kg/cum', min_value=0.0)
 M = st.number_input('Sodium hydroxide solution Molarity in Moles/lt (Range 8 to 16)', min_value=0.0)
 
-FAgg = st.number_input('Fine Aggregates content in kg/cum', min_value=0.0)
-CAgg = st.number_input('Coarse Aggregates content in kg/cum', min_value=0.0)
-
-Water = st.number_input('Water content in kg/cum', min_value=0.0)
-Spz = st.number_input('Superplasticizer content in kg/cum', min_value=0.0)
-
-# Calculate ratios safely
-Pr = FAsh + GGBS
-
-GGBSbPr = GGBS / Pr if Pr > 0 else None
 AlbPr = (SS + SH) / Pr if Pr > 0 else None
 SSbSH = SS / SH if SH > 0 else None
-FAbCA = FAgg / CAgg if CAgg > 0 else None
-SpbPr = Spz / Pr if Pr > 0 else None
+st.write("Alkali/Precursor:",
+         f"{AlbPr:.3f}" if AlbPr is not None else "Enter fly ash/GGBS")
 
+st.write("Sodium Silicate/Sodium Hydroxide:",
+         f"{SSbSH:.3f}" if SSbSH is not None else "Enter sodium hydroxide content")
+
+
+FAgg = st.number_input('Fine Aggregates content in kg/cum', min_value=0.0)
+CAgg = st.number_input('Coarse Aggregates content in kg/cum', min_value=0.0)
+FAbCA = FAgg / CAgg if CAgg > 0 else None
+st.write("Fine Aggregates/Coarse Aggregates:",
+         f"{FAbCA:.3f}" if FAbCA is not None else "Enter coarse aggregate content")
+
+Water = st.number_input('Water content in kg/cum', min_value=0.0)
 # Water/Solids ratio
 WbS_denominator = (
     FAsh + GGBS
@@ -57,18 +63,6 @@ WbS = (
     if WbS_denominator > 0 else None
 )
 
-# Display calculated ratios
-st.write("GGBS/Total Precursor:",
-         f"{GGBSbPr:.3f}" if GGBSbPr is not None else "Enter fly ash/GGBS")
-
-st.write("Alkali/Precursor:",
-         f"{AlbPr:.3f}" if AlbPr is not None else "Enter fly ash/GGBS")
-
-st.write("Sodium Silicate/Sodium Hydroxide:",
-         f"{SSbSH:.3f}" if SSbSH is not None else "Enter sodium hydroxide content")
-
-st.write("Fine Aggregates/Coarse Aggregates:",
-         f"{FAbCA:.3f}" if FAbCA is not None else "Enter coarse aggregate content")
 
 st.write("Water/Solids:",
          f"{WbS:.3f}" if WbS is not None else "Enter valid binder and activator contents")
@@ -77,6 +71,15 @@ st.write(
     "Here water includes extra water and water in activator, "
     "and solids include precursors as well as solids in activator."
 )
+Spz = st.number_input('Superplasticizer content in kg/cum', min_value=0.0)
+
+
+
+
+
+SpbPr = Spz / Pr if Pr > 0 else None
+
+
 
 st.write("Superplasticizer/Precursor:",
          f"{SpbPr:.3f}" if SpbPr is not None else "Enter fly ash/GGBS")
@@ -153,7 +156,7 @@ if st.button('Predict properties'):
 
 
 st.write("Note:  The predicted values are based on machine learning models deveoped by the author. "
-         "The research is in initial stages and the values are just for giving a rough idea of the properties of Self Compacting Recycled Aggregate Concretes."
+         "The research is in initial stages and the values are just for giving a rough idea of the properties of Self Compacting Geopolymer Concretes."
          " The results shall not be considered as final and experimental assessment of properties shall be done in practice.")
 image1=Image.open('developed2.png')
 st.image(image1)
